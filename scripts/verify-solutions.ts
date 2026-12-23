@@ -9,9 +9,10 @@ async function main() {
   console.log('=== C-Bridge Curriculum & Solution Verifier ===\n');
 
   const tutorialCount = CURRICULUM.filter((l) => l.section === 'c-tutorial').length;
+  const pointersCount = CURRICULUM.filter((l) => l.section === 'c-pointers').length;
   const functionsCount = CURRICULUM.filter((l) => l.section === 'c-functions').length;
   console.log(
-    `Lessons found: ${CURRICULUM.length} total (${tutorialCount} C Tutorial, ${functionsCount} C Functions)`
+    `Lessons found: ${CURRICULUM.length} total (${tutorialCount} C Tutorial, ${pointersCount} C Pointers, ${functionsCount} C Functions)`
   );
 
   let failures = 0;
@@ -20,8 +21,13 @@ async function main() {
   let totalExamples = 0;
   let warningCount = 0;
 
-  if (CURRICULUM.length !== 34 || tutorialCount !== 24 || functionsCount !== 10) {
-    console.error('FAIL: Curriculum counts do not match 34 (24 + 10)!');
+  if (
+    CURRICULUM.length !== 38 ||
+    tutorialCount !== 23 ||
+    pointersCount !== 5 ||
+    functionsCount !== 10
+  ) {
+    console.error('FAIL: Curriculum counts do not match 38 (23 + 5 + 10)!');
     failures++;
   }
 
@@ -31,6 +37,9 @@ async function main() {
     'c-strings': 'strings',
     'c-memory-address': 'memory-address',
     'c-pointers': 'pointers',
+    'c-pointers-arrays': 'pointers-arrays',
+    'c-pointers-strings': 'pointers-strings',
+    'c-pointers-functions': 'pointers-functions',
     'c-pass-by-reference': 'pass-by-reference',
     'c-recursion': 'recursion',
   };

@@ -1,4 +1,4 @@
-export type SectionId = 'c-tutorial' | 'c-functions';
+export type SectionId = 'c-tutorial' | 'c-pointers' | 'c-functions';
 
 export type LessonKind = 'home' | 'standard' | 'challenge';
 
@@ -7,6 +7,9 @@ export type VisualizerType =
   | 'strings'
   | 'memory-address'
   | 'pointers'
+  | 'pointers-arrays'
+  | 'pointers-strings'
+  | 'pointers-functions'
   | 'pass-by-reference'
   | 'recursion';
 

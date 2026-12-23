@@ -242,14 +242,14 @@ int main() {
     ],
   },
 
-  // 22. C Pointers
+  // 22. C Pointers (Starts Dedicated Section 2: C Pointers)
   {
     id: 'c-pointers',
-    section: 'c-tutorial',
+    section: 'c-pointers',
     title: 'C Pointers',
-    subtitle: 'Store memory addresses in pointer variables (`int *p = &x`), read/write targets via dereferencing (`*p`), and walk arrays with pointers.',
+    subtitle: 'Store memory addresses in pointer variables (`int *p = &x`), master `&` vs `*`, avoid common pointer traps, and stay safe with `NULL`.',
     kind: 'standard',
-    keywords: ['pointers', '*', '&', 'dereference', 'null', 'pointer arithmetic', 'arrays'],
+    keywords: ['pointers', '*', '&', 'dereference', 'null', 'wild pointer', 'declaration'],
     visualizer: 'pointers',
     explanations: [
       {
@@ -363,25 +363,10 @@ if (p != NULL) {
     printf("%d\\n", *p); // Only dereference when non-NULL!
 }`,
         },
-      },
-      {
-        heading: 'Relationship Between Arrays & Pointers',
-        paragraphs: [
-          'In C, an array’s name `arr` automatically acts as a pointer to its **first element (`&arr[0]`)**. Because elements sit side-by-side in RAM, adding `1` to an `int *` pointer automatically jumps forward by **`sizeof(int)` (`4` bytes)**—not `1` byte!',
-        ],
-        table: {
-          headers: ['What You Want', 'Array Notation', 'Equivalent Pointer Notation'],
-          rows: [
-            ['Address of first element', '`&arr[0]`', '`arr`'],
-            ['Address of element `i`', '`&arr[i]`', '`arr + i`'],
-            ['Value of first element', '`arr[0]`', '`*arr`'],
-            ['Value of element `i`', '`arr[i]`', '==`*(arr + i)`=='],
-          ],
-        },
         callout: {
           variant: 'note',
-          title: 'Try the Visualizer Below!',
-          text: 'Scroll down to the **Interactive Pointer Box-and-Arrow Model** to click `*ptr += 10` and re-aim `ptr = &y` live, watching both boxes and addresses update together.',
+          title: 'Try the Visualizer Below & Continue to Pointers & Arrays!',
+          text: 'Click **`*ptr += 10`** and **`ptr = &y`** in the interactive diagram below to see pointer links live—then head into the next lesson to master **Pointers & Arrays** and **Pointers & Strings**!',
         },
       },
     ],

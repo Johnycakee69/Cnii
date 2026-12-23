@@ -39,6 +39,9 @@ export const MemoryVisualizer: React.FC<MemoryVisualizerProps> = ({ type }) => {
       {type === 'strings' && <StringsVisualizer />}
       {type === 'memory-address' && <MemoryAddressVisualizer />}
       {type === 'pointers' && <PointersVisualizer />}
+      {type === 'pointers-arrays' && <PointersArraysVisualizer />}
+      {type === 'pointers-strings' && <PointersStringsVisualizer />}
+      {type === 'pointers-functions' && <PointersFunctionsVisualizer />}
       {type === 'pass-by-reference' && <PassByReferenceVisualizer />}
       {type === 'recursion' && <RecursionVisualizer />}
     </section>
@@ -50,6 +53,9 @@ const VISUALIZER_TITLES: Record<VisualizerType, string> = {
   strings: 'C Strings in RAM: Characters + Hidden Null Terminator (\\0)',
   'memory-address': 'Inside RAM: Variables, Sizes, and Hex Addresses (&)',
   pointers: 'Interactive Pointer Box-and-Arrow Model (& vs *)',
+  'pointers-arrays': 'Relationship Between Arrays & Pointers (x == &x[0], +4 Bytes)',
+  'pointers-strings': 'Walking a C String With char *p (1-Byte Steps & Suffixes)',
+  'pointers-functions': 'Safe Pointer Returns vs Dangling Local Pointers',
   'pass-by-reference': 'Pass by Value vs Pass by Reference (Stack Frames)',
   recursion: 'Recursion Call Stack Visualizer: factorial(n)',
 };
@@ -677,6 +683,505 @@ const RecursionVisualizer: React.FC = () => {
           </div>
         ))}
       </div>
+    </div>
+  );
+};
+
+/* 7. POINTERS & ARRAYS VISUALIZER (Programiz-style x -> [x[0]|x[1]|x[2]|x[3]]) */
+const PointersArraysVisualizer: React.FC = () => {
+  const [arr, setArr] = useState<number[]>([10, 20, 30, 40]);
+  const [offset, setOffset] = useState<number>(0);
+  const baseAddr = 0x1000;
+
+  const curAddr = `0x${(baseAddr + offset * 4).toString(16)}`;
+
+  return (
+    <div className="space-y-4">
+      <p className="text-xs leading-relaxed text-rose-900/80 dark:text-rose-200/80">
+        Notice that <code className="font-mono font-semibold text-rose-700 dark:text-rose-300">x</code> points directly to <code className="font-mono font-semibold">&amp;x[0]</code>. Step <code className="font-mono font-semibold text-violet-700 dark:text-violet-300">int *p = x</code> forward/back to watch each <code className="font-mono">p++</code> jump by <strong>4 bytes</strong> (<code className="font-mono">sizeof(int)</code>)!
+      </p>
+
+      {/* Programiz-inspired Base Arrow + Contiguous Block */}
+      <div className="rounded-2xl border border-rose-200/90 bg-white/95 p-4 dark:border-plum-800 dark:bg-plum-900">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          {/* Base Array Pointer Badge */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="rounded-xl border-2 border-rose-400 bg-rose-50 px-3 py-2 text-center font-mono dark:border-rose-500/70 dark:bg-rose-950/40">
+              <div className="text-xs font-extrabold text-rose-700 dark:text-rose-300">x</div>
+              <div className="text-[10px] text-rose-700/80 dark:text-rose-200/80">0x1000</div>
+            </div>
+            <ArrowRight className="h-5 w-5 text-rose-500 shrink-0" />
+          </div>
+
+          {/* Contiguous Array Strip */}
+          <div className="grid flex-1 grid-cols-2 gap-0 overflow-hidden rounded-2xl border-2 border-rose-300 sm:grid-cols-4 dark:border-plum-700">
+            {arr.map((val, i) => {
+              const isPointed = i === offset;
+              const addr = `0x${(baseAddr + i * 4).toString(16)}`;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setOffset(i)}
+                  className={`flex flex-col items-center border-r border-b border-rose-200 p-3 text-center transition last:border-r-0 sm:border-b-0 dark:border-plum-700 cursor-pointer ${
+                    isPointed
+                      ? 'bg-violet-50 ring-2 ring-inset ring-violet-500 dark:bg-violet-950/50 dark:ring-violet-400'
+                      : 'bg-white hover:bg-blush-50 dark:bg-plum-900 dark:hover:bg-plum-850'
+                  }`}
+                >
+                  <span className="font-mono text-[11px] font-bold text-rose-600 dark:text-rose-300">
+                    x[{i}]
+                  </span>
+                  <span className="my-1 font-mono text-xl font-extrabold text-rose-950 dark:text-rose-50">
+                    {val}
+                  </span>
+                  <span className="rounded bg-rose-100/80 px-1.5 py-0.5 font-mono text-[10px] text-rose-800 dark:bg-plum-800 dark:text-rose-200">
+                    {addr}
+                  </span>
+                  <span
+                    className={`mt-1.5 h-5 font-mono text-[10px] font-bold ${
+                      isPointed
+                        ? 'text-violet-700 dark:text-violet-300'
+                        : 'text-transparent select-none'
+                    }`}
+                  >
+                    ▲ p (x+{i})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* +4 byte spacing hint */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] text-rose-800/75 dark:text-rose-200/75">
+          <span>&amp;x[0] = 0x1000</span>
+          <span className="text-rose-400">→ +4B →</span>
+          <span>&amp;x[1] = 0x1004</span>
+          <span className="text-rose-400">→ +4B →</span>
+          <span>&amp;x[2] = 0x1008</span>
+          <span className="text-rose-400">→ +4B →</span>
+          <span>&amp;x[3] = 0x100c</span>
+        </div>
+      </div>
+
+      {/* Live Equivalence Console */}
+      <div className="rounded-2xl border border-rose-200 bg-[#231928] p-3.5 font-mono text-xs text-rose-50 dark:border-plum-800">
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          <div>
+            <span className="text-rose-300">Address:</span>{' '}
+            <span className="text-amber-300">{curAddr}</span>{' '}
+            <span className="text-rose-200/70">
+              (p == x + {offset} == &amp;x[{offset}])
+            </span>
+          </div>
+          <div>
+            <span className="text-violet-300">Value:</span>{' '}
+            <span className="text-emerald-300">{arr[offset]}</span>{' '}
+            <span className="text-rose-200/70">
+              (*p == *(x + {offset}) == x[{offset}])
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Interactive Controls */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={offset === 0}
+          onClick={() => setOffset((o) => Math.max(0, o - 1))}
+          className="inline-flex items-center gap-1 rounded-xl border border-violet-300 bg-violet-50 px-3 py-1.5 font-mono text-xs font-semibold text-violet-900 disabled:opacity-40 hover:bg-violet-100 dark:border-violet-700 dark:bg-violet-950/50 dark:text-violet-200 cursor-pointer"
+        >
+          <StepBack className="h-3.5 w-3.5" />
+          <span>p--</span>
+        </button>
+        <button
+          type="button"
+          disabled={offset === arr.length - 1}
+          onClick={() => setOffset((o) => Math.min(arr.length - 1, o + 1))}
+          className="inline-flex items-center gap-1 rounded-xl bg-violet-600 px-3 py-1.5 font-mono text-xs font-semibold text-white disabled:opacity-40 hover:bg-violet-700 cursor-pointer"
+        >
+          <span>p++</span>
+          <StepForward className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            setArr((prev) => prev.map((v, idx) => (idx === offset ? v + 5 : v)))
+          }
+          className="rounded-xl bg-rose-600 px-3 py-1.5 font-mono text-xs font-semibold text-white hover:bg-rose-700 cursor-pointer"
+        >
+          *p += 5
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setArr([10, 20, 30, 40]);
+            setOffset(0);
+          }}
+          className="ml-auto inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-plum-800 cursor-pointer"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/* 8. POINTERS & STRINGS VISUALIZER (char *p stepping 1 byte at a time to '\0') */
+const PointersStringsVisualizer: React.FC = () => {
+  const [word, setWord] = useState('Nita');
+  const [pos, setPos] = useState(0);
+  const [mode, setMode] = useState<'array' | 'literal'>('array');
+  const baseAddr = 0x2000;
+
+  const safePos = Math.min(pos, word.length);
+  const cells = [
+    ...word.split('').map((ch, i) => ({
+      label: `'${ch}'`,
+      ascii: ch.charCodeAt(0),
+      isNull: false,
+      addr: `0x${(baseAddr + i).toString(16)}`,
+    })),
+    {
+      label: "'\\0'",
+      ascii: 0,
+      isNull: true,
+      addr: `0x${(baseAddr + word.length).toString(16)}`,
+    },
+  ];
+
+  const remaining = word.slice(safePos);
+  const currentCell = cells[safePos];
+
+  return (
+    <div className="space-y-4">
+      {/* Word Input + Mutable vs Read-Only Mode */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label className="flex items-center gap-2 text-xs font-semibold text-rose-900 dark:text-rose-100">
+          <span>Word (max 8 chars):</span>
+          <input
+            type="text"
+            value={word}
+            maxLength={8}
+            onChange={(e) => {
+              const next = e.target.value;
+              setWord(next);
+              setPos((p) => Math.min(p, next.length));
+            }}
+            className="w-32 rounded-xl border border-rose-300 bg-white px-3 py-1.5 font-mono text-sm font-semibold text-rose-950 focus:border-rose-500 focus:outline-none dark:border-plum-700 dark:bg-plum-900 dark:text-rose-50"
+          />
+        </label>
+
+        <div className="flex rounded-xl border border-rose-200 bg-white p-0.5 text-[11px] font-semibold dark:border-plum-700 dark:bg-plum-900">
+          <button
+            type="button"
+            onClick={() => setMode('array')}
+            className={`rounded-lg px-2.5 py-1 transition cursor-pointer ${
+              mode === 'array'
+                ? 'bg-emerald-600 text-white'
+                : 'text-rose-800 dark:text-rose-200'
+            }`}
+          >
+            char str[] (Mutable)
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('literal')}
+            className={`rounded-lg px-2.5 py-1 transition cursor-pointer ${
+              mode === 'literal'
+                ? 'bg-rose-600 text-white'
+                : 'text-rose-800 dark:text-rose-200'
+            }`}
+          >
+            const char *p (Read-Only)
+          </button>
+        </div>
+      </div>
+
+      {/* Character Cells with Live char *p Arrow */}
+      <div className="flex flex-wrap gap-2">
+        {cells.map((cell, i) => {
+          const active = i === safePos;
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setPos(i)}
+              className={`flex min-w-[68px] flex-1 flex-col items-center rounded-2xl border p-2.5 transition cursor-pointer ${
+                active
+                  ? cell.isNull
+                    ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-400/70 dark:border-emerald-400 dark:bg-emerald-950/50'
+                    : 'border-violet-500 bg-violet-50 ring-2 ring-violet-400/70 dark:border-violet-400 dark:bg-violet-950/50'
+                  : cell.isNull
+                    ? 'border-emerald-300/70 bg-emerald-50/40 dark:border-emerald-800/50 dark:bg-emerald-950/20'
+                    : 'border-rose-200 bg-white hover:border-rose-300 dark:border-plum-800 dark:bg-plum-900'
+              }`}
+            >
+              <span className="font-mono text-[10px] text-rose-700/70 dark:text-rose-300/70">
+                {cell.addr}
+              </span>
+              <span
+                className={`my-1 font-mono text-base font-extrabold ${
+                  cell.isNull
+                    ? 'text-emerald-700 dark:text-emerald-300'
+                    : 'text-rose-950 dark:text-rose-50'
+                }`}
+              >
+                {cell.label}
+              </span>
+              <span className="font-mono text-[10px] text-rose-700/60 dark:text-rose-300/60">
+                [{i}]
+              </span>
+              <span
+                className={`mt-1 h-4 font-mono text-[10px] font-bold ${
+                  active
+                    ? cell.isNull
+                      ? 'text-emerald-700 dark:text-emerald-300'
+                      : 'text-violet-700 dark:text-violet-300'
+                    : 'text-transparent select-none'
+                }`}
+              >
+                ▲ p
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Live Output Console */}
+      <div className="rounded-2xl border border-rose-200 bg-[#231928] p-3.5 font-mono text-xs text-rose-50 dark:border-plum-800 space-y-1">
+        <div>
+          <span className="text-violet-300">*p</span> (current char) ={' '}
+          <span className="text-emerald-300">{currentCell.label}</span>{' '}
+          <span className="text-rose-200/70">
+            (ASCII {currentCell.ascii} • {currentCell.isNull ? 'LOOP STOPS: *p == \'\\0\'!' : '*p != \'\\0\' → keep looping'})
+          </span>
+        </div>
+        <div>
+          <span className="text-rose-300">printf(&quot;%s&quot;, p)</span> prints from{' '}
+          <span className="text-amber-300">{currentCell.addr}</span> until{' '}
+          <code className="text-emerald-300">\0</code> →{' '}
+          <span className="rounded bg-white/10 px-1.5 py-0.5 text-emerald-300">
+            &quot;{remaining}&quot;
+          </span>
+        </div>
+        <div className="text-[11px] text-rose-200/80">
+          {mode === 'array'
+            ? 'Stack array (char str[]): *p = \'X\' is VALID because str owns a writable copy.'
+            : 'Read-only literal (const char *p): *p = \'X\' is FORBIDDEN — string literals live in read-only memory!'}
+        </div>
+      </div>
+
+      {/* Step Controls */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={safePos === 0}
+          onClick={() => setPos((p) => Math.max(0, p - 1))}
+          className="inline-flex items-center gap-1 rounded-xl border border-violet-300 bg-violet-50 px-3 py-1.5 font-mono text-xs font-semibold text-violet-900 disabled:opacity-40 hover:bg-violet-100 dark:border-violet-700 dark:bg-violet-950/50 dark:text-violet-200 cursor-pointer"
+        >
+          <StepBack className="h-3.5 w-3.5" />
+          <span>p-- (-1 byte)</span>
+        </button>
+        <button
+          type="button"
+          disabled={safePos >= word.length}
+          onClick={() => setPos((p) => Math.min(word.length, p + 1))}
+          className="inline-flex items-center gap-1 rounded-xl bg-violet-600 px-3 py-1.5 font-mono text-xs font-semibold text-white disabled:opacity-40 hover:bg-violet-700 cursor-pointer"
+        >
+          <span>p++ (+1 byte)</span>
+          <StepForward className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setPos(0)}
+          className="ml-auto inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-plum-800 cursor-pointer"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          <span>Reset p = str</span>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/* 9. POINTERS & FUNCTIONS VISUALIZER (Safe Pointer Return vs Dangling Local) */
+const PointersFunctionsVisualizer: React.FC = () => {
+  const [tab, setTab] = useState<'safe' | 'dangling'>('safe');
+  const [arr, setArr] = useState<number[]>([14, 48, 23, 35]);
+  const [danglingStep, setDanglingStep] = useState<number>(0);
+
+  let maxIdx = 0;
+  for (let i = 1; i < arr.length; i++) {
+    if (arr[i] > arr[maxIdx]) maxIdx = i;
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Mode Switch */}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setTab('safe')}
+          className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            tab === 'safe'
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'border border-rose-200 bg-white text-rose-900 dark:border-plum-700 dark:bg-plum-900 dark:text-rose-100'
+          }`}
+        >
+          Safe: Return Pointer Into Caller’s Array
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('dangling')}
+          className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            tab === 'dangling'
+              ? 'bg-red-600 text-white shadow-xs'
+              : 'border border-rose-200 bg-white text-rose-900 dark:border-plum-700 dark:bg-plum-900 dark:text-rose-100'
+          }`}
+        >
+          Danger: Returning &amp;localVar (Dangling Pointer)
+        </button>
+      </div>
+
+      {tab === 'safe' ? (
+        <div className="space-y-3">
+          <p className="text-xs leading-relaxed text-rose-900/80 dark:text-rose-200/80">
+            <code className="font-mono font-semibold text-emerald-700 dark:text-emerald-300">int *best = findMax(arr, 4);</code> returns the address of the largest element inside <code className="font-mono">main()</code>’s array—which stays alive! Click any cell to boost it, or zero the max via <code className="font-mono">*best = 0</code>.
+          </p>
+
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {arr.map((val, i) => {
+              const isMax = i === maxIdx;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() =>
+                    setArr((prev) =>
+                      prev.map((v, idx) => (idx === i ? v + 15 : v))
+                    )
+                  }
+                  className={`flex flex-col items-center rounded-2xl border-2 p-3 transition cursor-pointer ${
+                    isMax
+                      ? 'border-emerald-500 bg-emerald-50 shadow-sm dark:border-emerald-400 dark:bg-emerald-950/35'
+                      : 'border-rose-200 bg-white hover:border-rose-300 dark:border-plum-800 dark:bg-plum-900'
+                  }`}
+                >
+                  <span className="font-mono text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                    arr[{i}]
+                  </span>
+                  <span className="my-1 font-mono text-2xl font-extrabold text-rose-950 dark:text-rose-50">
+                    {val}
+                  </span>
+                  <span className="font-mono text-[10px] text-rose-700/70 dark:text-rose-300/70">
+                    0x{(0x3000 + i * 4).toString(16)}
+                  </span>
+                  <span
+                    className={`mt-1 h-4 font-mono text-[10px] font-bold ${
+                      isMax
+                        ? 'text-emerald-700 dark:text-emerald-300'
+                        : 'text-transparent select-none'
+                    }`}
+                  >
+                    ▲ best
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs dark:border-emerald-800/50 dark:bg-emerald-950/25">
+            <span className="font-mono text-emerald-950 dark:text-emerald-100">
+              best == &amp;arr[{maxIdx}] (0x{(0x3000 + maxIdx * 4).toString(16)}) • *best == {arr[maxIdx]}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setArr((prev) =>
+                    prev.map((v, idx) => (idx === maxIdx ? 0 : v))
+                  )
+                }
+                className="rounded-xl bg-rose-600 px-3 py-1 font-mono text-xs font-semibold text-white hover:bg-rose-700 cursor-pointer"
+              >
+                *best = 0;
+              </button>
+              <button
+                type="button"
+                onClick={() => setArr([14, 48, 23, 35])}
+                className="rounded-xl px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-plum-800 cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-xs font-bold text-red-700 dark:text-red-300">
+              int *badFunc() &#123; int x = 42; return &amp;x; &#125;
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={danglingStep === 0}
+                onClick={() => setDanglingStep(0)}
+                className="rounded-xl border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-rose-900 disabled:opacity-40 dark:border-plum-700 dark:bg-plum-900 dark:text-rose-100 cursor-pointer"
+              >
+                1. During Call
+              </button>
+              <button
+                type="button"
+                disabled={danglingStep === 1}
+                onClick={() => setDanglingStep(1)}
+                className="rounded-xl bg-red-600 px-3 py-1 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
+              >
+                2. After Return!
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-rose-200 bg-white p-3.5 font-mono text-xs dark:border-plum-800 dark:bg-plum-900">
+              <div className="mb-1.5 font-bold text-rose-700 dark:text-rose-300">
+                main() Stack Frame
+              </div>
+              <div className="rounded-xl bg-blush-50 p-2.5 dark:bg-plum-950">
+                int *p ={' '}
+                <strong className="text-red-600 dark:text-red-400">
+                  {danglingStep === 0 ? '(waiting...)' : '0x7fc0  → DANGLING!'}
+                </strong>
+              </div>
+            </div>
+
+            <div
+              className={`rounded-2xl border p-3.5 font-mono text-xs transition ${
+                danglingStep === 0
+                  ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-950/30'
+                  : 'border-dashed border-red-400 bg-red-50/70 dark:border-red-800 dark:bg-red-950/30'
+              }`}
+            >
+              <div className="mb-1.5 font-bold text-rose-900 dark:text-rose-100">
+                badFunc() Stack Frame
+              </div>
+              {danglingStep === 0 ? (
+                <div className="rounded-xl bg-white p-2.5 text-emerald-800 dark:bg-plum-900 dark:text-emerald-200">
+                  int x = 42 (at 0x7fc0 — alive right now)
+                </div>
+              ) : (
+                <div className="rounded-xl bg-red-100/80 p-2.5 text-red-800 dark:bg-red-950/60 dark:text-red-200">
+                  DESTROYED! 0x7fc0 now holds garbage / crash!
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

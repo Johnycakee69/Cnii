@@ -24,6 +24,7 @@ type FilterMode = 'all' | 'incomplete' | 'bookmarked';
 
 const SECTION_META: { id: SectionId; title: string }[] = [
   { id: 'c-tutorial', title: 'C Tutorial' },
+  { id: 'c-pointers', title: 'C Pointers' },
   { id: 'c-functions', title: 'C Functions' },
 ];
 

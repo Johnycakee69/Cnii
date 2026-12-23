@@ -52,6 +52,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 }) => {
   const { state, setLessonRead } = useProgress();
   const tutorialLessons = lessons.filter((l) => l.section === 'c-tutorial');
+  const pointerLessons = lessons.filter((l) => l.section === 'c-pointers');
   const functionLessons = lessons.filter((l) => l.section === 'c-functions');
 
   return (
@@ -62,7 +63,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           <div className="max-w-xl space-y-3">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white/90 px-3 py-1 text-xs font-bold text-rose-700 shadow-2xs dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-300">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>34 Guided Lessons • Built for Pseudocode Thinkers</span>
+              <span>{lessons.length} Guided Lessons • Built for Pseudocode Thinkers</span>
             </span>
             <h1 className="font-display text-3xl font-bold tracking-tight text-rose-950 dark:text-rose-50 sm:text-4xl">
               Turn Your Pseudocode Logic Into Real C Code.
@@ -203,7 +204,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       <section className="space-y-5">
         <div>
           <h2 className="text-xl font-extrabold text-rose-950 dark:text-rose-50">
-            Your Complete C-Bridge Roadmap (34 Lessons)
+            Your Complete C-Bridge Roadmap ({lessons.length} Lessons)
           </h2>
           <p className="mt-1 text-sm text-rose-900/75 dark:text-rose-200/75">
             Master every lesson by reading the concise notes, acing the Problem Questions, and passing the hands-on GCC Coding Problems.
@@ -212,15 +213,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
         <RoadmapSection
           title="Section 1: C Tutorial"
-          subtitle="24 pages — From first printf() through arrays, strings, user input, and pointers"
+          subtitle={`${tutorialLessons.length} pages — From first printf() through loops, arrays, strings, input, and memory addresses`}
           lessons={tutorialLessons}
           state={state}
           onSelectLesson={onSelectLesson}
         />
 
         <RoadmapSection
-          title="Section 2: C Functions"
-          subtitle="10 pages — Reusable functions, pass by reference, scope, recursion, and function pointers"
+          title="Section 2: C Pointers"
+          subtitle={`${pointerLessons.length} pages — Deep pointer mastery with interactive visualizers: arrays, strings, functions, and challenge`}
+          lessons={pointerLessons}
+          state={state}
+          onSelectLesson={onSelectLesson}
+        />
+
+        <RoadmapSection
+          title="Section 3: C Functions"
+          subtitle={`${functionLessons.length} pages — Reusable functions, pass by reference, scope, recursion, and function pointers`}
           lessons={functionLessons}
           state={state}
           onSelectLesson={onSelectLesson}

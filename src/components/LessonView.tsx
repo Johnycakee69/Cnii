@@ -96,7 +96,11 @@ export const LessonView: React.FC<LessonViewProps> = ({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
             <span className="rounded-lg bg-rose-100 px-2.5 py-0.5 uppercase tracking-wider text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
-              {lesson.section === 'c-tutorial' ? 'C Tutorial' : 'C Functions'}
+              {lesson.section === 'c-tutorial'
+                ? 'C Tutorial'
+                : lesson.section === 'c-pointers'
+                  ? 'C Pointers'
+                  : 'C Functions'}
             </span>
             {lesson.group && (
               <span className="rounded-lg bg-violet-100 px-2.5 py-0.5 text-violet-800 dark:bg-violet-950/60 dark:text-violet-200">
