@@ -183,7 +183,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
               {lesson.title}
             </h1>
             <p className="mt-1.5 text-sm leading-relaxed text-rose-900/80 dark:text-rose-200/80">
-              {lesson.subtitle}
+              <RichText text={lesson.subtitle} />
             </p>
           </div>
         </div>

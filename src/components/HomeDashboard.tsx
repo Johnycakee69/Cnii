@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { Lesson } from '../types/curriculum';
 import { computeLessonMastery, useProgress } from '../store/progressStore';
+import { RichText } from '../utils/richText';
 import { CodeBlock } from './CodeBlock';
 import type { TryItPayload } from './TryItDrawer';
 
@@ -82,7 +83,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               {resumeLesson.title}
             </div>
             <p className="mt-1 line-clamp-2 text-xs text-rose-900/75 dark:text-rose-200/75">
-              {resumeLesson.subtitle}
+              <RichText text={resumeLesson.subtitle} />
             </p>
             <button
               type="button"
