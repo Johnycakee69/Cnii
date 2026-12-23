@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-blush-50: #fdf8fa;
+  --color-blush-100: #f9eff3;
+  --color-blush-200: #f2dde6;
+  --color-blush-300: #e7c2d2;
+
+  --color-plum-800: #2b2131;
+  --color-plum-850: #231a29;
+  --color-plum-900: #1b1420;
+  --color-plum-950: #140f18;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #fdf9fb;
+    color: #261c24;
+  }
+
+  .dark body {
+    background-color: #140f18;
+    color: #f4ebf1;
+  }
+
+  code,
+  pre {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Custom subtle scrollbars matching the blossom-plum aesthetic */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(184, 59, 102, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(184, 59, 102, 0.38);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(235, 107, 151, 0.24);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(235, 107, 151, 0.42);
+}
+
+/* CodeMirror polish */
+.cm-editor {
+  font-family: var(--font-mono) !important;
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+  outline: none !important;
+}
+
+.cm-editor.cm-focused {
+  outline: none !important;
+}
+
+.cm-gutters {
+  border-right: 1px solid rgba(184, 59, 102, 0.14) !important;
+}
