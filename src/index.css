@@ -38,6 +38,11 @@
   pre {
     font-family: var(--font-mono);
   }
+
+  mark {
+    background-color: transparent;
+    color: inherit;
+  }
 }
 
 /* Custom subtle scrollbars matching the blossom-plum aesthetic */

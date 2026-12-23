@@ -66,7 +66,7 @@ function parseRichNodes(text: string, keyPrefix = ''): React.ReactNode[] {
         nodes.push(
           <mark
             key={`${keyPrefix}m${k++}`}
-            className="rounded-md bg-gradient-to-r from-rose-200/85 via-pink-200/75 to-amber-100/85 px-1.5 py-0.5 font-semibold text-rose-950 dark:from-rose-500/30 dark:via-pink-500/25 dark:to-amber-500/25 dark:text-rose-100"
+            className="rounded-md bg-rose-100 px-1.5 py-0.5 font-semibold text-rose-950 ring-1 ring-inset ring-rose-300/60 [box-decoration-break:clone] dark:bg-violet-400/20 dark:text-violet-100 dark:ring-violet-300/35"
           >
             {parseRichNodes(inner, `${keyPrefix}m${k}_`)}
           </mark>
